@@ -47,8 +47,15 @@ h1{font-family:Amiri,serif;font-size:44px;line-height:1.3;margin:0;color:var(--g
 .stat.tot b{color:#a8e6da}.stat.tot span{color:#bfe0d9}
 .stat.tot{min-width:270px}
 .bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.fsel{font:inherit;font-weight:600;padding:9px 18px;min-width:280px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);cursor:pointer}
-.search{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:8px 18px;border-radius:99px;width:240px}
+.toolbar{display:flex;gap:14px;align-items:stretch;margin-bottom:22px}
+.toolbar .stat.tot{display:flex;align-items:center;gap:16px;flex:none;height:62px;padding:0 26px;border:0;border-radius:16px;min-width:0}
+.toolbar .stat.tot b{font-size:36px;line-height:1;margin:0}
+.toolbar .stat.tot span{margin:0;font-size:13.5px;line-height:1.45}
+.fsel{appearance:none;-webkit-appearance:none;flex:none;height:62px;min-width:310px;padding:0 20px 0 48px;font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);cursor:pointer;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23587570' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 18px center}
+.fsel:hover{border-color:var(--acc)}
+.fsel:focus{outline:2px solid var(--acc)}
+.search{flex:1 1 auto;min-width:200px;max-width:380px;height:62px;padding:0 52px 0 20px;font:inherit;font-size:15.5px;color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23587570' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 20px center}
+.search::placeholder{color:var(--mut)}
 .search:focus,.cell:focus{outline:2px solid var(--acc);outline-offset:0}
 .tw{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);overflow:auto}
 table{width:100%;border-collapse:collapse}
@@ -64,6 +71,9 @@ button.av{cursor:pointer;transition:.15s}button.av:hover{border-color:var(--acc)
 .lnk{color:var(--g);font-weight:600;text-decoration:none;border-bottom:1px dashed currentColor}
 .cell{width:100%;border:1px solid transparent;background:transparent;color:inherit;font:inherit;padding:8px 10px;border-radius:10px;resize:none;field-sizing:content;min-height:40px;line-height:1.7}
 input[type=date].cell{direction:ltr;text-align:center;min-width:140px}
+input[type=date].cell[readonly]::-webkit-calendar-picker-indicator{display:none}
+input[type=date].cell[readonly][value=""]{color:transparent}
+.cell[readonly]{cursor:default}
 .cell:hover{border-color:var(--line);background:var(--bg)}
 .cell:focus{background:var(--bg)}
 .x{border:0;background:none;color:var(--mut);cursor:pointer;font:inherit;font-size:13px;padding:6px 10px;border-radius:8px}
@@ -101,10 +111,10 @@ th.act{background:var(--g);box-shadow:none;min-width:170px}
  h1{font-size:28px}.hero p{font-size:17px}
  .stats{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
  .stat{padding:14px}.stat b{font-size:32px}
- .search{width:100%;margin:0;font-size:16px}
  .bar{gap:10px}
- .fsel{width:100%;min-width:0;font-size:16px;padding:12px 16px;border-radius:14px}
- .stat.tot{min-width:0;width:100%}
+ .toolbar{flex-direction:column;gap:10px}
+ .toolbar .stat.tot{width:100%;height:58px}
+ .fsel,.search{width:100%;min-width:0;max-width:none;height:54px;font-size:16px}
  .tw{overflow:visible;border-radius:16px}
  thead{display:none}
  table,tbody{display:block}
@@ -138,6 +148,9 @@ th.act{background:var(--g);box-shadow:none;min-width:170px}
  .tw table{border-collapse:separate;border-spacing:0}
  thead th{position:sticky;top:0;z-index:3}
  tr.cont>td{border-top:1px dashed var(--line)}
+ th{padding:14px 10px}
+ td{padding:12px 10px}
+ .tw{scrollbar-width:thin}
  th.act{z-index:4}
 }
 </style>
@@ -202,8 +215,8 @@ function rowsDash(){
 function dash(){
  if(flt!==ALL&&!depts.some(d=>d.id===flt))flt=ALL;
  return `<div class="hero"><h1>أسماء الزائرين للمشاريع</h1><p>تحت المجلس الإشرافي للعام ١٤٤٨ هـ</p></div>
- <div class="stats"><button class="stat tot" data-flt="${ALL}"><b>${tot()}</b><span>إجمالي الزائرين في كل الجهات</span></button></div>
- <div class="bar"><select class="fsel" id="fsel">${[{id:ALL,name:'كل الجهات'},...depts].map(d=>`<option value="${d.id}"${flt===d.id?' selected':''}>${esc(d.name)}</option>`).join('')}</select>
+ <div class="toolbar"><button class="stat tot" data-flt="${ALL}"><b>${tot()}</b><span>إجمالي الزائرين<br>في كل الجهات</span></button>
+ <select class="fsel" id="fsel">${[{id:ALL,name:'كل الجهات'},...depts].map(d=>`<option value="${d.id}"${flt===d.id?' selected':''}>${esc(d.name)}</option>`).join('')}</select>
  <input class="search" id="q" placeholder="ابحث" value="${esc(q)}"></div>
  <div class="tw"><table id="tt">${dashHead}${rowsDash()}</table></div>`;
 }
@@ -234,7 +247,7 @@ function dept(id){
  return `<div class="dh"><input class="cell dn" data-dn="${id}" value="${esc(d.name)}" style="color:${cc(d.id)}" title="اضغط لتعديل اسم القسم"><span class="badge" style="--c:${cc(d.id)}">${cnt(id)} زائر</span>
  <button class="x" data-deld="${id}" style="margin-inline-start:auto">حذف القسم</button></div>
  <p class="hint">اضغط على الدائرة لإضافة الصورة، واضغط على اسم القسم لتعديله. إذا زار الضيف مرة أخرى فاضغط «+ زيارة» في صفّه بدل إضافة اسم جديد، ثم اضغط «حفظ».</p>
- <div class="tw"><table><thead><tr><th>م</th><th>الصورة</th><th style="min-width:170px">الاسم</th><th style="min-width:140px">الوظيفة</th><th style="min-width:150px">رقم الهاتف</th><th style="min-width:170px">العنوان</th><th style="min-width:180px">غرض الزيارة</th><th style="min-width:150px">تاريخ القدوم</th><th style="min-width:150px">تاريخ العودة</th><th style="min-width:150px">مرافق الضيف</th><th style="min-width:130px">الصور</th><th style="min-width:110px"></th><th class="act"></th></tr></thead>
+ <div class="tw"><table><thead><tr><th>م</th><th>الصورة</th><th style="min-width:150px">الاسم</th><th style="min-width:120px">الوظيفة</th><th style="min-width:150px">رقم الهاتف</th><th style="min-width:150px">العنوان</th><th style="min-width:150px">غرض الزيارة</th><th style="min-width:140px">تاريخ القدوم</th><th style="min-width:140px">تاريخ العودة</th><th style="min-width:130px">مرافق الضيف</th><th style="min-width:120px">الصور</th><th class="vxh" style="min-width:110px"></th><th class="act"></th></tr></thead>
  ${body||`<tbody><tr><td colspan="13" class="empty">ابدأ بإضافة أول زائر</td></tr></tbody>`}</table></div>
  <button class="add" data-add="${id}">+ إضافة زائر جديد</button>`;
 }
@@ -244,7 +257,7 @@ function render(){
  $('#app').innerHTML=side()+`<main>${view===ALL?dash():dept(view)}</main>`;
  lastKey=key;
  if(keep){const nw=$('.tw');if(nw){nw.scrollTop=keep[0];nw.scrollLeft=keep[1]}}
- if(!canEdit()){document.querySelectorAll('[data-f],[data-vf],[data-dn]').forEach(e=>e.readOnly=true);document.querySelectorAll('[data-ph]').forEach(e=>e.disabled=true);document.querySelectorAll('.add,.addv,.x,.sv,[data-newdept]').forEach(e=>e.remove());const t=$('.hint');if(t)t.textContent='وضع القراءة فقط. للتعديل اضغط «تسجيل الدخول للتحرير» وأدخل رمز التحرير (PIN).'}
+ if(!canEdit()){document.querySelectorAll('[data-f],[data-vf],[data-dn]').forEach(e=>e.readOnly=true);document.querySelectorAll('[data-f],[data-vf]').forEach(e=>e.placeholder='');document.querySelectorAll('td.act,th.act,td.vx,th.vxh').forEach(e=>e.remove());document.querySelectorAll('[data-ph]').forEach(e=>e.disabled=true);document.querySelectorAll('.add,.addv,.x,.sv,[data-newdept]').forEach(e=>e.remove());const t=$('.hint');if(t)t.textContent='وضع القراءة فقط. للتعديل اضغط «تسجيل الدخول للتحرير» وأدخل رمز التحرير (PIN).'}
 }
 const busy=()=>document.activeElement&&document.activeElement.matches&&document.activeElement.matches('[data-f],[data-vf],[data-dn]');
 const WHY={pin:'رمز التحرير (PIN) غير صحيح',pin_default:'لم يتم تغيير PIN في Apps Script بعد',net:'تعذّر الاتصال بالخادم',bad:'طلب غير صالح'};
