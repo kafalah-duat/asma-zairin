@@ -282,13 +282,16 @@ const pickList=()=>{
  const l=rows.filter(r=>has(r)&&(!k||[r.name,r.job,r.phone].join(' ').includes(k))).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
  return l.length?l.map(r=>`<button type="button" class="pi" data-mpick="${r.id}">${avView(r)}<span class="pt"><b>${esc(r.name)}</b><small>${esc([r.job,r.phone].filter(Boolean).join(' · '))}</small></span><span class="badge">${nv(r)} زيارة</span></button>`).join(''):'<div class="none">لا توجد نتائج</div>';
 };
+const PURP=['زيارة ودية / تعارف','شؤون العمل والمهام','استشارة وتوجيه','دعوة / حضور فعالية','شراكة وتعاون مشترك','إجراءات إدارية','الدورة'],OTH='أخرى';
+const isOther=v=>!!v._other||!!(v.purpose&&!PURP.includes(v.purpose));
+const purpField=(v,i)=>{const o=isOther(v);return `<div class="fld w2"><label>غرض الزيارة</label><select class="inp" data-pk="${i}"><option value="">اختر الغرض</option>${PURP.map(p=>`<option value="${esc(p)}"${!o&&v.purpose===p?' selected':''}>${esc(p)}</option>`).join('')}<option value="${OTH}"${o?' selected':''}>${OTH}</option></select>${o?`<input class="inp" data-mv="purpose" data-vi="${i}" value="${esc(v.purpose)}" placeholder="اكتب الغرض">`:''}</div>`};
 const visIdx=()=>M.mode==='edit'?M.r.visits.map((_,i)=>i):M.vis;
 function visitBlock(i,k,many){
  const v=M.r.visits[i];
  return `<div class="vb"><div class="vbh"><span>${many?'الزيارة '+(k+1):'الزيارة'}</span>${M.mode==='edit'&&many?`<button type="button" class="x" data-mdelv="${i}">حذف الزيارة</button>`:''}</div>
  <div class="fg">
  <div class="fld w2"><label>جهة الزيارة</label><select class="inp" data-mv="dept" data-vi="${i}">${deptOpts(v.dept)}</select></div>
- <div class="fld w2"><label>غرض الزيارة</label><textarea class="inp" rows="2" data-mv="purpose" data-vi="${i}">${esc(v.purpose)}</textarea></div>
+ ${purpField(v,i)}
  <div class="fld"><label>تاريخ القدوم</label><input class="inp" type="date" data-mv="arrive" data-vi="${i}" value="${esc(v.arrive)}"></div>
  <div class="fld"><label>تاريخ العودة</label><input class="inp" type="date" data-mv="back" data-vi="${i}" min="${esc(v.arrive)}" value="${esc(v.back)}"></div>
  <div class="fld"><label>مرافق الضيف</label><input class="inp" data-mv="companion" data-vi="${i}" value="${esc(v.companion)}"></div>
@@ -350,7 +353,7 @@ function saveModal(){
   if(!v.dept)return fail('يرجى اختيار جهة الزيارة','[data-mv=dept][data-vi="'+i+'"]');
   if(v.arrive&&v.back&&v.back<v.arrive)return fail('تاريخ العودة يجب ألا يسبق تاريخ القدوم','[data-mv=back][data-vi="'+i+'"]');
  }
- r.name=r.name.trim();
+ r.name=r.name.trim();r.visits.forEach(v=>{delete v._other});
  const i=rows.findIndex(x=>x.id===r.id);if(i<0)rows.push(r);else rows[i]=r;
  persist(store.op({op:'set',row:r}));
  closeModal();
@@ -380,6 +383,12 @@ document.addEventListener('input',e=>{
  if(t.id==='q'){q=t.value;$('#tt').innerHTML=dashHead()+rowsDash();return}
  if(!M)return;
  if(t.id==='mq'){M.q=t.value;$('#pl').innerHTML=pickList();return}
+ if(t.dataset&&t.dataset.pk!==undefined){
+  const i=+t.dataset.pk,v=M.r.visits[i];if(!v)return;
+  if(t.value===OTH){v._other=true;if(PURP.includes(v.purpose))v.purpose=''}
+  else{v._other=false;v.purpose=t.value}
+  M.err='';drawModal(t.value===OTH?'[data-mv=purpose][data-vi="'+i+'"]':null);return;
+ }
  const f=t.dataset&&t.dataset.mf,vf=t.dataset&&t.dataset.mv;
  if(f)M.r[f]=t.value;
  else if(vf){const i=+t.dataset.vi,v=M.r.visits[i];if(!v)return;v[vf]=t.value;if(vf==='arrive'){const bk=document.querySelector('[data-mv=back][data-vi="'+i+'"]');if(bk)bk.min=t.value}}
