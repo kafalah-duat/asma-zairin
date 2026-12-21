@@ -191,6 +191,46 @@ input[type=date].inp{direction:ltr;text-align:center}
  .tw{scrollbar-width:thin}
  th.act{z-index:4}
 }
+
+.cl{border:0;background:none;padding:0;font:inherit;color:var(--g);cursor:pointer;text-align:start;border-bottom:1px dashed currentColor;line-height:1.7}
+.cl:hover{filter:brightness(1.25)}
+.cl.no{color:var(--mut);border-bottom-style:dotted}
+.nonec{color:var(--mut);font-size:13px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#00302a;color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== ترتيب (قائمة صغيرة) ===== */
+th.thn{white-space:nowrap;padding-inline:8px}
+.sortbtn{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-inline-end:6px;width:26px;height:26px;padding:0;border:0;border-radius:8px;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit;cursor:pointer}
+.sortbtn.on{background:var(--th);color:var(--g)}
+.burger.sbtn.on{background:rgba(255,255,255,.9);color:#00302a}
+.sm{position:fixed;z-index:150;min-width:236px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,60,52,.22);padding:6px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top;transition:opacity .16s,transform .16s}
+.sm.in{opacity:1;transform:none}
+.smt{font-size:11.5px;color:var(--mut);padding:8px 12px 6px}
+.so{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:9px 12px;border-radius:9px;cursor:pointer;text-align:start}
+.so span{transition:transform .18s}
+.so i{font-style:normal;color:var(--g);font-weight:700}
+.so.on{background:var(--hov);font-weight:700}
+/* ===== تفاعل عند تمرير المؤشر ===== */
+button,.lnk,.cl{transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s,filter .18s}
+.lnk{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:not(:disabled):active{transform:scale(.97)}
+@media (hover:hover){
+ .nav:not(.on):hover{background:rgba(255,255,255,.14);box-shadow:inset -3px 0 0 rgba(255,255,255,.55)}
+ .lnk:hover,.cl:hover{color:var(--acc);border-bottom-style:solid;filter:none}
+ .cl.no:hover{color:var(--ink)}
+ .b1:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,60,52,.28)}
+ .b2:hover{border-color:var(--g)}
+ .mx:hover{transform:rotate(90deg)}
+ .pi:hover{box-shadow:0 2px 10px rgba(0,60,52,.12)}
+ .ji:hover,.ed:hover,.x:hover,.addv2:hover{transform:translateY(-1px)}
+ .burger:hover{background:rgba(255,255,255,.12)}
+ .sortbtn:hover{background:color-mix(in srgb,currentColor 30%,transparent);transform:translateY(-1px)}
+ .sortbtn.on:hover{background:var(--th);filter:brightness(.94)}
+ .so:hover{background:var(--hov)}
+ .so:hover span{transform:translateX(-3px)}
+}
 </style>
 </head>
 <body>
@@ -234,22 +274,98 @@ const avView=r=>r.photo?`<img class="av" src="${esc(r.photo)}" alt="">`:`<span c
 
 function side(){
  const nav=(v,t,n)=>`<button class="nav ${flt===v?'on':''}" data-flt="${esc(v)}"><span>${esc(t)}</span><small>${n}</small></button>`;
- return `<aside class="${menuOpen?'open':''}"><img class="logo" src="logo.png" alt="المجلس الإشرافي"><span class="cur">${esc(flt===ALL?'كل الجهات':dn(flt))}</span><button class="burger" data-menu="1" aria-label="القائمة">${menuOpen?'✕':'☰'}</button><div class="sep"></div>
+ return `<aside class="${menuOpen?'open':''}"><img class="logo" src="logo.png" alt="المجلس الإشرافي"><span class="cur">${esc(flt===ALL?'كل الجهات':dn(flt))}</span><button class="burger sbtn${sortBy!=='reg'?' on':''}" data-sortopen="1" aria-label="ترتيب الجدول" title="ترتيب الجدول">${ICO_SORT}</button><button class="burger" data-menu="1" aria-label="القائمة">${menuOpen?'✕':'☰'}</button><div class="sep"></div>
  <div class="mn" style="flex:1;min-height:0;overflow-y:auto">${nav(ALL,'كل الجهات',tot())}<div class="lbl">تصفية حسب جهة الزيارة</div>${depts.map(d=>nav(d.id,d.name,cnt(d.id))).join('')}${canEdit()?`<button class="nav" data-newdept style="justify-content:center;border:1px dashed rgba(255,255,255,.35);margin-top:10px">+ إضافة جهة</button>`:''}</div>
  <div class="mn" style="margin-top:14px">${canInstall()?`<button class="nav" data-install="1" style="justify-content:center;border:1px solid rgba(255,255,255,.25);margin-bottom:10px">⬇ تثبيت التطبيق</button>`:''}${GH?`<button class="nav" data-tok="1" style="justify-content:center;border:1px solid rgba(255,255,255,.25)">${TOKEN?'تسجيل الخروج':'تسجيل الدخول للتحرير'}</button>`:''}<div class="st ${off?'off':''}" style="margin-top:14px"><i></i><span id="stt">${status}</span></div></div></aside>`;
 }
-const dashHead=()=>`<thead><tr><th>م</th><th>الصورة</th><th>الاسم</th><th>الوظيفة</th><th>رقم الهاتف</th><th>العنوان</th><th>غرض الزيارة</th><th>تاريخ القدوم</th><th>تاريخ العودة</th><th>مرافق الضيف</th><th>الصور</th><th>جهة الزيارة</th>${canEdit()?'<th class="act"></th>':''}</tr></thead>`;
+const dashHead=()=>`<thead><tr><th class="thn">${sortBtn()}<span>م</span></th><th>الصورة</th><th>الاسم</th><th>الوظيفة</th><th>رقم الهاتف</th><th>العنوان</th><th>غرض الزيارة</th><th>تاريخ القدوم</th><th>تاريخ العودة</th><th>مرافق الضيف</th><th>الصور</th><th>جهة الزيارة</th>${canEdit()?'<th class="act"></th>':''}</tr></thead>`;
 const vShow=r=>{let l=r.visits.filter(v=>!vEmpty(v));if(flt!==ALL)l=l.filter(v=>v.dept===flt);l.sort((a,b)=>(a.arrive||'9').localeCompare(b.arrive||'9'));return l.length?l:[blankV()]};
 const lnkCell=v=>safe(v.link)?`<a class="lnk" href="${esc(v.link)}" target="_blank" rel="noopener">فتح الصور</a>`:'';
 const act=(r,n,m)=>canEdit()?`<td class="act${m?' am':''}"${m?'':` rowspan="${n}"`}><div class="ab1"><button class="ed" data-edit="${r.id}">تعديل</button><button class="x" data-del="${r.id}">حذف</button></div></td>`:'';
+/* ===== ترتيب الجدول + مرافق الضيف ===== */
+const TITLES=new Set(['الدكتور','دكتور','الدكتوره','دكتوره','د','الشيخ','شيخ','فضيله','الاستاذ','استاذ','الاستاذه','الفاضل','الاخ','اخ','الاخت','السيد','سيد','المهندس','مهندس','الحاج','حاج']);
+const nzs=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\s.,;:!?\-_()\[\]{}"'«»\u060C\u061B\u061F\/\\|+]+/g,' ').toLowerCase().trim();
+const toks=s=>nzs(s).split(' ').filter(t=>t&&!TITLES.has(t));
+const nkey=s=>toks(s).join(' ');
+let GI=[];
+const buildGI=()=>{GI=rows.filter(has).map(g=>({id:g.id,name:g.name,t:toks(g.name)})).filter(x=>x.t.length)};
+function compParts(raw,self){
+ const chips=raw.split(/[\n\r,،؛;|\/+]+|\s+و\s+/).map(s=>s.trim()).filter(Boolean),out=[],cand=GI.filter(g=>g.id!==self);
+ for(const c of chips){
+  const t=toks(c);
+  if(!t.length){out.push({t:c,no:1});continue}
+  let i=0,left=[],found=0;const seg=[];
+  const flush=()=>{if(left.length){seg.push({t:left.join(' '),no:1});left=[]}};
+  while(i<t.length){
+   let best=null;
+   for(const g of cand){const n=g.t.length;if(n<=t.length-i&&(!best||n>best.t.length)&&g.t.every((w,k)=>w===t[i+k]))best=g}
+   if(best){flush();seg.push({t:best.name,id:best.id});i+=best.t.length;found++}
+   else{left.push(t[i]);i++}
+  }
+  flush();
+  if(!found)out.push({t:c,no:1});else out.push(...seg);
+ }
+ return out;
+}
+const compCell=(v,self)=>{
+ const raw=(v.companion||'').trim();
+ if(!raw)return '<span class="nonec">لا يوجد</span>';
+ return compParts(raw,self).map(p=>p.id?`<button type="button" class="cl" data-cg="${esc(p.id)}" title="عرض بيانات ${esc(p.t)}">${esc(p.t)}</button>`:`<button type="button" class="cl no" data-cn="${esc(p.t)}">${esc(p.t)}</button>`).join('<br>');
+};
+function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.className='toast on';clearTimeout(toast.h);toast.h=setTimeout(()=>{t.className='toast'},2800)}
+function gotoGuest(id){
+ const r=rows.find(x=>x.id===id);if(!r)return;
+ q='';if(flt!==ALL&&!inDept(r,flt))flt=ALL;
+ render();
+ const g=document.querySelector('tbody[data-g="'+id+'"]');
+ if(g){g.scrollIntoView({block:'center',behavior:'smooth'});g.classList.add('flash');setTimeout(()=>g.classList.remove('flash'),2600)}
+}
+const SORTS=[['reg','ترتيب التسجيل'],['arr_desc','تاريخ القدوم · الأحدث أولًا'],['arr_asc','تاريخ القدوم · الأقدم أولًا'],['name','الأبجدية الهجائية (أ ← ي)'],['purp','غرض الزيارة'],['dept','جهة الزيارة']];
+let sortBy='reg';try{sortBy=localStorage.getItem('asf-zuwar-sort')||'reg'}catch(e){}
+if(!SORTS.some(s=>s[0]===sortBy))sortBy='reg';
+const COLL=new Intl.Collator('ar',{sensitivity:'base',numeric:true});
+const ICO_SORT='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V5M4 9l4-4 4 4"/><path d="M16 4v15M12 15l4 4 4-4"/></svg>';
+const sortBtn=()=>`<button type="button" class="sortbtn${sortBy!=='reg'?' on':''}" data-sortopen="1" title="ترتيب الجدول" aria-label="ترتيب الجدول">${ICO_SORT}</button>`;
+const closeSortMenu=()=>{const m=$('#sortmenu');if(m)m.remove()};
+function openSortMenu(btn){
+ closeSortMenu();
+ const m=document.createElement('div');m.id='sortmenu';m.className='sm';
+ m.innerHTML='<div class="smt">ترتيب الجدول</div>'+SORTS.map(s=>`<button type="button" class="so${s[0]===sortBy?' on':''}" data-so="${s[0]}"><span>${s[1]}</span><i>${s[0]===sortBy?'✓':''}</i></button>`).join('');
+ document.body.appendChild(m);
+ const r=btn.getBoundingClientRect(),w=m.offsetWidth;
+ m.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';m.style.top=(r.bottom+8)+'px';
+ requestAnimationFrame(()=>m.classList.add('in'));
+}
+window.addEventListener('resize',closeSortMenu);
+function sortRows(l){
+ if(sortBy==='reg')return l;
+ const vis=r=>vShow(r).filter(hasData),arr=r=>vis(r).map(v=>v.arrive).filter(Boolean);
+ const lastV=r=>{const a=vis(r),b=a.filter(v=>v.arrive);return (b.length?b[b.length-1]:a[a.length-1])||blankV()};
+ const nameCmp=(a,b)=>COLL.compare(nkey(a.name),nkey(b.name));
+ const key={
+  arr_desc:r=>{const a=arr(r);return a.length?a.reduce((m,x)=>x>m?x:m):''},
+  arr_asc:r=>{const a=arr(r);return a.length?a.reduce((m,x)=>x<m?x:m):''},
+  purp:r=>lastV(r).purpose||'',
+  dept:r=>{const i=depts.findIndex(x=>x.id===lastV(r).dept);return i<0?'':String(i).padStart(3,'0')}
+ }[sortBy];
+ return l.slice().sort((a,b)=>{
+  if(sortBy==='name')return nameCmp(a,b);
+  const x=key(a),y=key(b);
+  if(!x&&!y)return nameCmp(a,b);
+  if(!x)return 1;if(!y)return -1;
+  const c=sortBy==='arr_desc'?(x<y?1:x>y?-1:0):sortBy==='purp'?COLL.compare(x,y):(x<y?-1:x>y?1:0);
+  return c||nameCmp(a,b);
+ });
+}
 function rowsDash(){
  const k=q.trim(),cols=canEdit()?13:12;
- const l=rows.filter(r=>has(r)&&(flt===ALL||inDept(r,flt))&&(!k||[r.name,r.job,r.phone,r.address,...r.visits.flatMap(v=>[v.purpose,v.companion])].join(' ').includes(k)));
+ buildGI();
+ const l=sortRows(rows.filter(r=>has(r)&&(flt===ALL||inDept(r,flt))&&(!k||[r.name,r.job,r.phone,r.address,...r.visits.flatMap(v=>[v.purpose,v.companion])].join(' ').includes(k))));
  if(!l.length)return `<tbody><tr><td colspan="${cols}" class="empty">${rows.some(has)?'لا توجد نتائج':'لا توجد أسماء بعد'}</td></tr></tbody>`;
  return l.map((r,i)=>{
   const vs=vShow(r),n=vs.length;
   return `<tbody data-g="${r.id}">`+vs.map((v,j)=>{
-   const vc=`<td class="vh">${n>1?'الزيارة '+(j+1):'الزيارة'}</td><td class="vc" data-l="غرض الزيارة">${esc(v.purpose)}</td><td class="c vc" data-l="تاريخ القدوم" style="white-space:nowrap">${esc(fd(v.arrive))}</td><td class="c vc" data-l="تاريخ العودة" style="white-space:nowrap">${esc(fd(v.back))}</td><td class="vc" data-l="مرافق الضيف">${esc(v.companion)}</td><td class="c vc" data-l="الصور">${lnkCell(v)}</td><td class="vc" data-l="جهة الزيارة">${v.dept?`<span class="badge" style="--c:${cc(v.dept)}">${esc(dn(v.dept))}</span>`:''}</td>`;
+   const vc=`<td class="vh">${n>1?'الزيارة '+(j+1):'الزيارة'}</td><td class="vc" data-l="غرض الزيارة">${esc(v.purpose)}</td><td class="c vc" data-l="تاريخ القدوم" style="white-space:nowrap">${esc(fd(v.arrive))}</td><td class="c vc" data-l="تاريخ العودة" style="white-space:nowrap">${esc(fd(v.back))}</td><td class="vc" data-l="مرافق الضيف">${compCell(v,r.id)}</td><td class="c vc" data-l="الصور">${lnkCell(v)}</td><td class="vc" data-l="جهة الزيارة">${v.dept?`<span class="badge" style="--c:${cc(v.dept)}">${esc(dn(v.dept))}</span>`:''}</td>`;
    const tail=j===n-1?act(r,n,true):'';
    if(j)return `<tr class="cont">${vc}${tail}</tr>`;
    return `<tr><td class="n" rowspan="${n}">${i+1}</td><td class="c" rowspan="${n}">${avView(r)}</td><td style="font-weight:600" data-l="الاسم" rowspan="${n}">${esc(r.name)}</td><td data-l="الوظيفة" rowspan="${n}">${esc(r.job)}</td><td data-l="رقم الهاتف" dir="ltr" style="text-align:right" rowspan="${n}">${esc(r.phone)}</td><td data-l="العنوان" rowspan="${n}">${esc(r.address)}</td>${vc}${act(r,n,false)}${tail}</tr>`;
@@ -395,12 +511,17 @@ document.addEventListener('input',e=>{
  else return;
  M.err='';const er=$('#mer');if(er)er.textContent='';
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSortMenu();if(M)closeModal()}});
 document.addEventListener('click',e=>{
+ if(!e.target.closest('#sortmenu')&&!e.target.closest('[data-sortopen]'))closeSortMenu();
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(d.tok!==undefined){tokenToggle();return}
  if(d.install!==undefined){installApp();return}
+ if(d.sortopen!==undefined){if($('#sortmenu'))closeSortMenu();else openSortMenu(b);return}
+ if(d.so!==undefined){sortBy=d.so;try{localStorage.setItem('asf-zuwar-sort',sortBy)}catch(x){}closeSortMenu();render();const w=$('.tw');if(w)w.scrollTop=0;return}
+ if(d.cg!==undefined){gotoGuest(d.cg);return}
+ if(d.cn!==undefined){toast('«'+d.cn+'» غير مسجّل في قائمة الزائرين');return}
  if(d.menu!==undefined){menuOpen=!menuOpen;render();return}
  if(d.flt!==undefined){flt=d.flt;menuOpen=false;render();const w=$('.tw');if(w)w.scrollTop=0;return}
  if(d.open!==undefined){openModal('choose');return}
