@@ -192,9 +192,7 @@ input[type=date].inp{direction:ltr;text-align:center}
  th.act{z-index:4}
 }
 
-.cl{border:0;background:none;padding:0;font:inherit;color:var(--g);cursor:pointer;text-align:start;border-bottom:1px dashed currentColor;line-height:1.7}
-.cl:hover{filter:brightness(1.25)}
-.cl.no{color:var(--mut);border-bottom-style:dotted}
+.cl{border:0;background:none;padding:1px 6px;margin:0 -6px;font:inherit;color:inherit;cursor:pointer;text-align:start;border-radius:7px;line-height:1.7}
 .nonec{color:var(--mut);font-size:13px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#00302a;color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -216,10 +214,11 @@ button,.lnk,.cl{transition:background-color .18s,color .18s,border-color .18s,bo
 .lnk{cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:not(:disabled):active{transform:scale(.97)}
+.cl:active{background:color-mix(in srgb,var(--g) 20%,transparent);color:var(--g)}
 @media (hover:hover){
  .nav:not(.on):hover{background:rgba(255,255,255,.14);box-shadow:inset -3px 0 0 rgba(255,255,255,.55)}
- .lnk:hover,.cl:hover{color:var(--acc);border-bottom-style:solid;filter:none}
- .cl.no:hover{color:var(--ink)}
+ .lnk:hover{color:var(--acc);border-bottom-style:solid}
+ .cl:hover{background:var(--hov);color:var(--g)}
  .b1:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,60,52,.28)}
  .b2:hover{border-color:var(--g)}
  .mx:hover{transform:rotate(90deg)}
